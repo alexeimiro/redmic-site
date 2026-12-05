@@ -2,5 +2,7 @@ User-agent: *
 Disallow: /open/
 Disallow: /score/
 Disallow: /unsubscribe/
+Disallow: /privacy-request/
+Disallow: /privacy-download/
 
 Sitemap: https://redmic.ai/sitemap.xml
