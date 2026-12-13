@@ -24,6 +24,25 @@ if (navigator.connection && navigator.connection.saveData) return false;
 if (parseFloat(getComputedStyle(root).fontSize) > 20) return false;
 return innerWidth >= 340 && screenHeight() >= 520;
 }
+const TAG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
+const tags = ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
+.map((name) => [name, (query.get(name) || "").trim().toLowerCase()])
+.filter(([, value]) => TAG.test(value));
+if (tags.length) {
+const campaign = (tags.find(([name]) => name === "utm_campaign") || [])[1];
+const referrer = tags.map(([name, value]) => name + "=" + value).join("&");
+for (const link of document.querySelectorAll("a.store")) {
+const url = new URL(link.href);
+if (url.hostname === "play.google.com") {
+url.searchParams.set("referrer", referrer);
+} else if (url.hostname === "apps.apple.com" && campaign) {
+if (root.dataset.applePt) url.searchParams.set("pt", root.dataset.applePt);
+url.searchParams.set("ct", campaign);
+url.searchParams.set("mt", "8");
+} else continue;
+link.href = url.href;
+}
+}
 const stores = [...document.querySelectorAll(".final .store")].map((link) => link.href);
 const android = (navigator.userAgentData && navigator.userAgentData.platform === "Android") || /Android/i.test(navigator.userAgent);
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ""));
