@@ -17,10 +17,10 @@
 <a class="button secondary" href="https://apps.apple.com/app/id6829429992">Get Redmic on the App Store</a>
 
 <script>
-  // The lifecycle emails link here (…/open/?to=pro): an https link that mail apps don't block,
+  // The lifecycle emails and the evening summary link here (…/open/?to=pro, ?to=summary): an https link that mail apps don't block,
   // handing over to Murmur's own link. Only screens the app's links know are offered.
   (() => {
-    const routes = { pro: "murmur://pro", settings: "murmur://settings" };
+    const routes = { pro: "murmur://pro", settings: "murmur://settings", todos: "murmur://todos", summary: "murmur://summary" };
     const target = routes[new URLSearchParams(location.search).get("to")] || "murmur://";
     document.getElementById("open-app").href = target;
     // Only an iPhone or iPad can open it; elsewhere the page just explains.

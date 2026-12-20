@@ -19,10 +19,13 @@
 
 <script>
   // The token comes from the email's link: …/unsubscribe/?t=<token>. Nothing changes until the
-  // button is pressed, so a link scanner opening the page unsubscribes nobody.
+  // button is pressed, so a link scanner opening the page unsubscribes nobody. The evening
+  // summary's link adds &k=summary: it turns off that email only (the app turns it on again).
   (() => {
     const endpoint = "https://aljjzxfzqbbmyfmardaj.supabase.co/functions/v1/email-preferences";
-    const token = (new URLSearchParams(location.search).get("t") || "").trim();
+    const params = new URLSearchParams(location.search);
+    const token = (params.get("t") || "").trim();
+    const summary = params.get("k") === "summary";
     const title = document.getElementById("unsubscribe-title");
     const line = document.getElementById("unsubscribe-line");
     const go = document.getElementById("unsubscribe-go");
@@ -34,6 +37,11 @@
       go.hidden = true;
       return;
     }
+    if (summary) {
+      title.textContent = "Turn off the evening summary email?";
+      line.textContent = "You’ll stop getting the evening email. The notifications on your phone stay on; you can turn them off in Redmic, in Settings › Your day. Redmic’s other emails don’t change.";
+      go.textContent = "Turn off";
+    }
     async function send(action, button) {
       button.disabled = true;
       error.hidden = true;
@@ -41,7 +49,7 @@
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, action }),
+          body: JSON.stringify(summary ? { token, action, kind: "summary" } : { token, action }),
         });
         if (!response.ok) throw new Error(String(response.status));
         return true;
@@ -55,6 +63,12 @@
     }
     go.addEventListener("click", async () => {
       if (!await send("unsubscribe", go)) return;
+      if (summary) {
+        title.textContent = "The evening summary email is off";
+        line.textContent = "You can turn it on again in Redmic, in Settings › Your day.";
+        go.hidden = true;
+        return;
+      }
       title.textContent = "You’re unsubscribed";
       line.textContent = "You won’t get Redmic’s tips and reminders any more. Sign-in codes still come whenever you ask for one.";
       go.hidden = true;
